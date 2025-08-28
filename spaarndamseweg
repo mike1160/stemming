@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buurtstemming: Struiken of Gras</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .voting-section {
+            padding: 30px;
+        }
+        
+        .vote-form {
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .vote-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .vote-option {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .vote-option:hover {
+            border-color: #4CAF50;
+            background-color: #f8f9fa;
+        }
+        
+        .vote-option input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        
+        .vote-option.selected {
+            border-color: #4CAF50;
+            background-color: #e8f5e8;
+        }
+        
+        .vote-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .vote-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .vote-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results-section {
+            border-top: 2px solid #f0f0f0;
+            padding: 30px;
+            background-color: #fafafa;
+        }
+        
+        .results-title {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .result-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .result-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        
+        .struiken-fill { background: #4CAF50; }
+        .gras-fill { background: #2196F3; }
+        .onthouding-fill { background: #FF9800; }
+        
+        .export-section {
+            padding: 20px 30px;
+            text-align: center;
+            border-top: 2px solid #f0f0f0;
+        }
+        
+        .export-btn {
+            padding: 12px 30px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 10px;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        
+        .export-btn:hover {
+            background: #1976D2;
+        }
+        
+        .message {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .voter-list {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .emoji {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header, .voting-section, .results-section {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 Buurtstemming</h1>
+            <p>Laten we de struiken staan of willen we ons gras terug?</p>
+        </div>
+        
+        <div class="voting-section">
+            <div class="vote-form">
+                <div class="form-group">
+                    <label for="huisnummer">Jouw huisnummer:</label>
+                    <input type="number" id="huisnummer" placeholder="Voer je huisnummer in (101, 103, 105, 107...133)" min="101" max="133">
+                </div>
+                
+                <div class="vote-options">
+                    <div class="vote-option" onclick="selectOption('struiken')">
+                        <input type="radio" name="vote" value="struiken" id="struiken">
+                        <span class="emoji">🌳</span>
+                        <label for="struiken">Struiken laten staan - Behouden van het huidige groen</label>
+                    </div>
+                    
+                    <div class="vote-option" onclick="selectOption('gras')">
+                        <input type="radio" name="vote" value="gras" id="gras">
+                        <span class="emoji">🌱</span>
+                        <label for="gras">Gras terug - Terugkeer naar het oorspronkelijke gras</label>
+                    </div>
+                    
+                    <div class="vote-option" onclick="selectOption('onthouding')">
+                        <input type="radio" name="vote" value="onthouding" id="onthouding">
+                        <span class="emoji">🤷‍♀️</span>
+                        <label for="onthouding">Geen mening / Onthouding</label>
+                    </div>
+                </div>
+                
+                <button class="vote-btn" onclick="submitVote()">Stem Uitbrengen</button>
+                
+                <div id="message"></div>
+            </div>
+        </div>
+        
+        <div class="results-section">
+            <h2 class="results-title">📊 Live Resultaten</h2>
+            
+            <div class="result-item">
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>🌳 Struiken laten staan</span>
+                        <span id="struiken-count">0 stemmen (0%)</span>
+                    </div>
+                    <div class="result-bar">
+                        <div class="result-fill struiken-fill" id="struiken-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>🌱 Gras terug</span>
+                        <span id="gras-count">0 stemmen (0%)</span>
+                    </div>
+                    <div class="result-bar">
+                        <div class="result-fill gras-fill" id="gras-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div style="flex: 1;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span>🤷‍♀️ Onthouding</span>
+                        <span id="onthouding-count">0 stemmen (0%)</span>
+                    </div>
+                    <div class="result-bar">
+                        <div class="result-fill onthouding-fill" id="onthouding-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; font-weight: bold; color: #333;">
+                Totaal aantal stemmen: <span id="total-votes">0</span>
+            </div>
+            
+            <div class="voter-list">
+                <strong>Deelgenomen huisnummers:</strong>
+                <div id="voters"></div>
+            </div>
+        </div>
+        
+        <div class="export-section">
+            <button class="export-btn" onclick="exportToEmail()">📧 Mail naar Gemeente</button>
+            <button class="export-btn" onclick="exportToWhatsApp()">💬 Deel in WhatsApp</button>
+        </div>
+    </div>
+
+    <script>
+        // Geldige huisnummers (specifiek alleen deze oneven nummers)
+        const validHouseNumbers = [101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 123, 125, 127, 129, 131, 133];
+
+        // Voting data
+        let votes = {
+            struiken: [],
+            gras: [],
+            onthouding: []
+        };
+
+        function selectOption(option) {
+            // Remove previous selections
+            document.querySelectorAll('.vote-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // Select current option
+            document.getElementById(option).checked = true;
+            document.getElementById(option).closest('.vote-option').classList.add('selected');
+        }
+
+        function isValidHouseNumber(number) {
+            return validHouseNumbers.includes(parseInt(number));
+        }
+
+        function hasAlreadyVoted(houseNumber) {
+            return Object.values(votes).some(voteList => 
+                voteList.some(vote => vote.houseNumber === parseInt(houseNumber))
+            );
+        }
+
+        function submitVote() {
+            const houseNumber = document.getElementById('huisnummer').value;
+            const selectedVote = document.querySelector('input[name="vote"]:checked');
+            const messageDiv = document.getElementById('message');
+
+            // Validation
+            if (!houseNumber) {
+                showMessage('Voer je huisnummer in', 'error');
+                return;
+            }
+
+            if (!isValidHouseNumber(houseNumber)) {
+                showMessage('Dit huisnummer mag niet stemmen (alleen: 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 123, 125, 127, 129, 131, 133)', 'error');
+                return;
+            }
+
+            if (hasAlreadyVoted(houseNumber)) {
+                showMessage('Dit huisnummer heeft al gestemd!', 'error');
+                return;
+            }
+
+            if (!selectedVote) {
+                showMessage('Kies een optie om op te stemmen', 'error');
+                return;
+            }
+
+            // Add vote
+            const voteData = {
+                houseNumber: parseInt(houseNumber),
+                timestamp: new Date().toISOString(),
+                option: selectedVote.value
+            };
+
+            votes[selectedVote.value].push(voteData);
+            
+            showMessage('Je stem is succesvol uitgebracht! 🎉', 'success');
+            
+            // Reset form
+            document.getElementById('huisnummer').value = '';
+            document.querySelectorAll('input[name="vote"]').forEach(input => input.checked = false);
+            document.querySelectorAll('.vote-option').forEach(el => el.classList.remove('selected'));
+            
+            updateResults();
+        }
+
+        function updateResults() {
+            const totalVotes = Object.values(votes).reduce((sum, voteList) => sum + voteList.length, 0);
+            
+            Object.keys(votes).forEach(option => {
+                const count = votes[option].length;
+                const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                
+                document.getElementById(`${option}-count`).textContent = `${count} stemmen (${percentage}%)`;
+                document.getElementById(`${option}-bar`).style.width = `${percentage}%`;
+            });
+            
+            document.getElementById('total-votes').textContent = totalVotes;
+            
+            // Update voter list
+            const allVoters = Object.values(votes).flat().map(vote => vote.houseNumber).sort((a, b) => a - b);
+            document.getElementById('voters').textContent = allVoters.length > 0 ? allVoters.join(', ') : 'Nog geen stemmen';
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    messageDiv.className = '';
+                }, 3000);
+            }
+        }
+
+        function exportToEmail() {
+            const results = generateResultsText();
+            const subject = 'Buurtstemming Resultaten: Struiken laten staan of gras terug?';
+            const body = encodeURIComponent(results);
+            
+            window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        }
+
+        function exportToWhatsApp() {
+            const results = generateResultsText();
+            const encodedText = encodeURIComponent(results);
+            
+            window.open(`https://wa.me/?text=${encodedText}`, '_blank');
+        }
+
+        function generateResultsText() {
+            const totalVotes = Object.values(votes).reduce((sum, voteList) => sum + voteList.length, 0);
+            const date = new Date().toLocaleDateString('nl-NL');
+            
+            let text = `🌿 BUURTSTEMMING RESULTATEN 🌿\n`;
+            text += `Datum: ${date}\n`;
+            text += `Onderwerp: Laten we de struiken staan of willen we ons gras terug?\n\n`;
+            text += `📊 UITSLAG:\n`;
+            
+            Object.keys(votes).forEach(option => {
+                const count = votes[option].length;
+                const percentage = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                const emoji = option === 'struiken' ? '🌳' : option === 'gras' ? '🌱' : '🤷‍♀️';
+                const label = option === 'struiken' ? 'Struiken laten staan' : option === 'gras' ? 'Gras terug' : 'Onthouding';
+                
+                text += `${emoji} ${label}: ${count} stemmen (${percentage}%)\n`;
+            });
+            
+            text += `\nTotaal aantal stemmen: ${totalVotes}\n`;
+            text += `Deelgenomen huisnummers: ${Object.values(votes).flat().map(vote => vote.houseNumber).sort((a, b) => a - b).join(', ')}\n\n`;
+            text += `Deze stemming is transparant uitgevoerd met alle buurtbewoners van huisnummers: 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 123, 125, 127, 129, 131, 133.`;
+            
+            return text;
+        }
+
+        // Initialize
+        updateResults();
+    </script>
+</body>
+</html>
